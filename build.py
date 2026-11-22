@@ -115,7 +115,7 @@ def index_html(posts, link):
 <p>I'm Amit Kumar, co-founder and director of Bayu Healthcare, a respiratory-focused pharmaceutical company based in Lucknow and working across Uttar Pradesh, Bihar, Jharkhand and Madhya Pradesh. Before Bayu I spent a formative decade at Cipla, helping build its respiratory division.</p>
 <p>This site is about a question I can't stop asking. In a country where tens of millions of people live with asthma, COPD and allergic airway disease, why is inhalation therapy still treated as a last resort instead of a first-line right? <strong>#RTI, the Right to Inhalation</strong>, is my attempt at an answer, built in conversation with chest physicians, paediatricians, ENT specialists and the field teams who meet patients every day.</p>
 <p>I write about the parts of this business I have spent a career inside, including the parts the industry would prefer stayed in the drawer. I name dysfunctions, not individuals, and I lean on evidence wherever it exists. If you think I'm wrong, or you have a field story I can't see from where I stand, <a href="{LINKEDIN}" rel="noopener">write to me on LinkedIn</a>.</p>
-<p class="small">MBA, P.I.M.R. Indore · Executive education, IIM Ahmedabad</p>
+<p class="small">MBA, DAVV P.I.M.R. Indore · Executive education, IIM Ahmedabad</p>
 </section>
 <footer class="foot">© {datetime.date.today().year} Amit Kumar · AmitForHealth · <a href="{link('feed')}">rss</a><br>Personal views, not those of Bayu Healthcare. Nothing on this site is medical advice; please talk to your doctor.</footer>''')
     return "\n".join(parts)
