@@ -13,18 +13,31 @@ SECTIONS = [
      ["the-wrong-best-seller", "montelukast-friend-or-enemy", "nebuliser-in-every-home",
       "zoya-deserves-ice-cream", "expensive-air"]),
     ("business", "The business of respiratory care", "What twenty-six years inside Indian pharma taught me about why this market keeps failing patients.",
-     ["deep-pockets-shallow-breaths", "the-sales-model-nobody-changed", "the-ethics-of-influence"]),
-    ("doctors", "When doctors are attacked", "A three-part series on violence against India's doctors, and who really pays for it.",
+     ["deep-pockets-shallow-breaths", "the-sales-model-nobody-changed", "the-ethics-of-influence",
+      "navigating-uncertainty-1", "navigating-uncertainty-2", "navigating-uncertainty-3"]),
+    ("doctors", "Healthcare providers: field issues", "What doctors and other healthcare providers (HCPs) face on the ground, starting with a three-part series on violence against India's doctors.",
      ["the-wages-of-fear", "the-poster-will-not-save-you", "the-man-who-beat-his-own-hospital"]),
     ("trials", "Reading the trials", "The big respiratory trials, recalculated: absolute numbers, NNTs, and how fragile the headline claims really are.",
      ["impact-recalculated", "fulfil-recalculated"]),
+    ("books", "Book notes", "A monthly letter: one book, read for people who build, sell and measure in Indian healthcare.",
+     ["how-will-you-measure-your-work"]),
+    ("copd", "COPD", "The lung disease India keeps explaining away: why it is diagnosed late, and what early diagnosis can change.",
+     ["the-breathlessness-we-explain-away", "the-prescription-patients-can-read"]),
 ]
-START_HERE = "the-breath-india-keeps-losing"
+START_HERE = "every-breath-is-a-right"
+DEEP_BREATHS = ["the-breath-india-keeps-losing", "the-right-to-inhalation", "the-wrong-best-seller",
+                "impact-recalculated", "the-prescription-patients-can-read", "navigating-uncertainty-3"]
+OG = {"navigating-uncertainty-1": "og-navigating-uncertainty.png", "navigating-uncertainty-2": "og-navigating-uncertainty.png",
+      "navigating-uncertainty-3": "og-navigating-uncertainty.png"}
 COL = {}
 _i = 0
+_FIXED = {"navigating-uncertainty-1": 0, "navigating-uncertainty-2": 1, "navigating-uncertainty-3": 2,
+          "the-prescription-patients-can-read": 2, START_HERE: 0}
 for _sec in SECTIONS:
     for _s in _sec[3]:
+        if _s in _FIXED: continue
         COL[_s] = _i % 5; _i += 1
+COL.update(_FIXED)
 LINKEDIN = "https://www.linkedin.com/in/amitforhealth"
 BUTTONDOWN = "amitforhealth"
 
@@ -42,7 +55,7 @@ def subscribe_box(idsuffix=""):
 <p class="sub-note">Prefer a feed reader? <a href="/feed.xml">RSS</a></p>
 </section>'''
 
-BAYU = "https://www.bayuhealthcare.com"
+BAYU = "https://bayuhealthcare.in"
 
 
 def load():
@@ -72,6 +85,7 @@ def render_body(md_text, link):
         return re.sub(r"\]\(([a-z0-9-]+)\)", lambda mm: f"]({link(mm.group(1))})", t)
     ext = ["tables", "sane_lists", "smarty"]
     h = markdown.markdown(fix(main), extensions=ext)
+    h = re.sub(r"<a href=\"http", "<a rel=\"noopener\" href=\"http", h)
     if sources:
         s = markdown.markdown(fix(sources), extensions=ext)
         s = re.sub(r"<a href=\"http", "<a rel=\"noopener\" href=\"http", s)
@@ -95,14 +109,17 @@ def index_html(posts, link):
     parts.append(f'''<header class="top"><a class="brand" href="/" aria-label="AmitForHealth home">{LOGO}</a><span><a href="#subscribe">subscribe</a> · <a href="{link('feed')}">rss</a> · <a href="{LINKEDIN}" rel="noopener">linkedin</a></span></header>
 <section class="hero">
 <h1>Every breath is a right.</h1>
+<p><em>Essays on respiratory care, and on building, selling and measuring in Indian pharma, by Amit Kumar.</em></p>
 <p>Personal site and notebook of <a href="{link('#about')}">Amit Kumar</a>. Twenty-six years in Indian respiratory medicine, ten of them at Cipla and sixteen building <a href="{BAYU}" rel="noopener">Bayu Healthcare</a>.</p>
-<p>Currently writing about why India loses so many people to diseases we already know how to control, and building <strong>#RTI, the Right to Inhalation</strong>: <em>Saans Ka Adhikaar</em>.</p>
+<p>Currently writing about why India loses so many people to diseases we already know how to control, and building the <strong>Right to Inhalation</strong> (<em>Saans Ka Adhikaar</em>, &ldquo;the right to breathe&rdquo;).</p>
 </section>
 <section class="start">
 <h2>Start here</h2>
 <a class="feature col{COL[START_HERE]}" href="{link(sh['slug'])}"><span class="feature-title">{esc(sh['title'])}</span><span class="feature-dek">{esc(sh['dek'])}</span></a>
 </section>
 <section class="essays"><h2>Essays</h2>''')
+    deep = "".join(f'<li class="col{i % 5}"><a href="{link(s)}">{esc(posts[s]["title"])}</a></li>' for i, s in enumerate(DEEP_BREATHS))
+    parts.append(f'<div class="group" id="deep-breaths"><h3>Deep breaths</h3><p class="blurb">My favourites: the essays I would hand you first.</p><ul>{deep}</ul></div>')
     for key, name, blurb, slugs in SECTIONS:
         items = "".join(
             f'<li class="col{COL[s]}"><a href="{link(s)}">{esc(posts[s]["title"])}</a></li>' for s in slugs)
@@ -112,8 +129,9 @@ def index_html(posts, link):
     parts.append(subscribe_box())
     parts.append(f'''<section class="about col1" id="about">
 <h2>About</h2>
-<p>I'm Amit Kumar, co-founder and director of Bayu Healthcare, a respiratory-focused pharmaceutical company based in Lucknow and working across Uttar Pradesh, Bihar, Jharkhand and Madhya Pradesh. Before Bayu I spent a formative decade at Cipla, helping build its respiratory division.</p>
-<p>This site is about a question I can't stop asking. In a country where tens of millions of people live with asthma, COPD and allergic airway disease, why is inhalation therapy still treated as a last resort instead of a first-line right? <strong>#RTI, the Right to Inhalation</strong>, is my attempt at an answer, built in conversation with chest physicians, paediatricians, ENT specialists and the field teams who meet patients every day.</p>
+<p>I'm Amit Kumar, a <strong>Right to Inhalation</strong> activist, building Bayu Healthcare, a respiratory-focused pharmaceutical company based in Mumbai and Lucknow, working across Uttar Pradesh, Bihar, Jharkhand and Madhya Pradesh, and aspiring to be a pan-India company. We are building Bayu on the Small Giants concept, from Bo Burlingham's book of that name: a company that chooses to be great rather than merely big. Before Bayu I spent a formative decade at Cipla, helping build its respiratory division.</p>
+<p>None of this would have been possible without <strong>Upendra Pratap Singh</strong>, my fellow core member at Bayu, my friend, and my conscience keeper. For the last fifteen years we have worked side by side, and he is the one who keeps me honest when an easier answer is tempting. Whatever I have done or achieved professionally, I have done with him beside me. Many of the ideas in these essays come from Upendra and from Vishal Mehrotra, my other colleague in Bayu's core team.</p>
+<p>This site is about a question I can't stop asking. In a country where tens of millions of people live with asthma, COPD and allergic airway disease, why is inhalation therapy still treated as a last resort instead of a first-line right? <strong>The Right to Inhalation</strong> is my attempt at an answer, built in conversation with chest physicians, paediatricians, ENT specialists and the field teams who meet patients every day.</p>
 <p>I write about the parts of this business I have spent a career inside, including the parts the industry would prefer stayed in the drawer. I name dysfunctions, not individuals, and I lean on evidence wherever it exists. If you think I'm wrong, or you have a field story I can't see from where I stand, <a href="{LINKEDIN}" rel="noopener">write to me on LinkedIn</a>.</p>
 <p class="small">MBA, DAVV P.I.M.R. Indore · Executive education, IIM Ahmedabad</p>
 </section>
@@ -123,7 +141,7 @@ def index_html(posts, link):
 
 def post_html(posts, slug, link, order):
     p = posts[slug]
-    sec = next(s for s in SECTIONS if slug in s[3])
+    sec = next((s for s in SECTIONS if slug in s[3]), ("", "Start here", "", [slug]))
     i = sec[3].index(slug)
     nxt = sec[3][i + 1] if i + 1 < len(sec[3]) else None
     prv = sec[3][i - 1] if i > 0 else None
@@ -135,13 +153,13 @@ def post_html(posts, slug, link, order):
         nav += "</nav>"
     return f'''<header class="top"><a class="brand" href="/" aria-label="AmitForHealth home">{LOGO}</a><span><a href="{link('')}">all essays</a> · <a href="#subscribe">subscribe</a></span></header>
 <article class="post col{COL[slug]}">
-<p class="kicker"><a href="{link('#' + sec[0])}">{esc(sec[1])}</a></p>
+<p class="kicker"><a href="{link('#' + sec[0]) if sec[0] else link('')}">{esc(sec[1])}</a></p>
 <h1>{esc(p['title'])}</h1>
 <p class="dek">{esc(p['dek'])}</p>
 <p class="meta">{p['date_label']} · {p['minutes']} min read</p>
 <div class="body">{render_body(p['body_md'], link)}</div>
 </article>
-<section class="signoff"><p><strong>Amit Kumar</strong> is co-founder of Bayu Healthcare and has spent twenty-six years in Indian respiratory medicine. Disagree, or have a field story to share? <a href="{LINKEDIN}" rel="noopener">Write to me on LinkedIn</a>.</p></section>
+<section class="signoff"><p><strong>Amit Kumar</strong> is a Right to Inhalation activist, building Bayu Healthcare, a respiratory-focused pharmaceutical company based in Mumbai and Lucknow. He has spent twenty-six years in Indian respiratory medicine. Disagree, or have a field story to share? <a href="{LINKEDIN}" rel="noopener">Write to me on LinkedIn</a>.</p></section>
 {subscribe_box()}
 {nav}
 <footer class="foot"><a href="{link('')}">All essays</a> · © {datetime.date.today().year} Amit Kumar<br>Personal views, not those of Bayu Healthcare. Nothing on this site is medical advice; please talk to your doctor.</footer>'''
@@ -192,7 +210,7 @@ def build_static(posts):
         "Personal site and notebook of Amit Kumar: essays on respiratory care, pharma sales, marketing and analytics in India.",
         index_html(posts, link), "/"))
     for s, p in posts.items():
-        open(f"{OUT}/essays/{s}.html", "w").write(page(f"{p['title']} · Amit Kumar", p["dek"], post_html(posts, s, link, None), f"/essays/{s}", "article", f"og-{s}.png"))
+        open(f"{OUT}/essays/{s}.html", "w").write(page(f"{p['title']} · Amit Kumar", p["dek"], post_html(posts, s, link, None), f"/essays/{s}", "article", OG.get(s, f"og-{s}.png")))
     open(f"{OUT}/404.html", "w").write(page("Page not found · AmitForHealth", "Page not found",
         f'<header class="top"><a href="/">← Amit Kumar</a></header><article class="post col4"><h1>This page took a deep breath and vanished.</h1><p class="dek">The link may be old or mistyped.</p><p><a href="/">Go to all essays</a></p></article>', "/404"))
     # RSS
@@ -246,7 +264,7 @@ addEventListener('hashchange',route); route();
 
 posts = load()
 missing = [s for sec in SECTIONS for s in sec[3] if s not in posts]
-extra = [s for s in posts if not any(s in sec[3] for sec in SECTIONS)]
+extra = [s for s in posts if s != START_HERE and not any(s in sec[3] for sec in SECTIONS)]
 assert not missing and not extra, (missing, extra)
 build_static(posts)
 build_artifact(posts)

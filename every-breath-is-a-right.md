@@ -32,11 +32,11 @@ In practice, being a small giant means some unglamorous choices. Our field force
 
 ## What you will find here
 
-The essays fall into seven groups:
+Start with **Deep breaths**, my favourites. After that, the essays fall into seven groups:
 
 - **Asthma in India:** why a controllable disease kills so many Indians, and where the gap opens.
 - **Medicines we misuse:** relievers sold as treatment, and the fears that keep good medicines on the shelf.
-- **The business of respiratory care:** how Indian pharma sells, and why the model keeps failing patients.
+- **The business of respiratory care:** how Indian pharma sells, why the model keeps failing patients, and what founders can learn about risk.
 - **Healthcare providers: field issues:** what doctors and other healthcare providers face on the ground, starting with a three-part series on violence against India's doctors.
 - **Reading the trials:** the big respiratory trials, recalculated in absolute numbers.
 - **Book notes:** a monthly letter, one book read for people in Indian healthcare.
