@@ -27,6 +27,9 @@ SECTIONS = [
 START_HERE = "every-breath-is-a-right"
 DEEP_BREATHS = ["the-breath-india-keeps-losing", "the-right-to-inhalation", "the-wrong-best-seller",
                 "impact-recalculated", "the-prescription-patients-can-read", "navigating-uncertainty-3"]
+AUDIO = {  # slug: (mp3 file at site root, length m:ss, voice note)
+    "every-breath-is-a-right": ("afh-audio-every-breath-is-a-right.mp3", "5:38", "AI voice"),
+}
 OG = {"navigating-uncertainty-1": "og-navigating-uncertainty.png", "navigating-uncertainty-2": "og-navigating-uncertainty.png",
       "navigating-uncertainty-3": "og-navigating-uncertainty.png"}
 COL = {}
@@ -139,6 +142,64 @@ def index_html(posts, link):
     return "\n".join(parts)
 
 
+PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>'
+LISTEN_CSS = """<style>
+.listen{display:flex; align-items:center; gap:.9rem; margin:1.25rem 0 0; padding:.8rem 1rem; background:var(--tint); border-left:5px solid var(--c); font-family:var(--sans)}
+.listen-btn{flex:none; width:52px; height:52px; border-radius:50%; border:0; background:var(--c); color:#fff; cursor:pointer; display:grid; place-items:center}
+.listen-btn svg{width:22px; height:22px; fill:currentColor}
+.listen-btn:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+.listen-main{flex:1; min-width:0}
+.listen-title{font-size:.95rem; font-weight:700; color:var(--ink)}
+.listen-note{font-size:.78rem; color:var(--muted)}
+.listen-bar{display:flex; align-items:center; gap:.5rem; margin-top:.35rem}
+.listen-bar input[type=range]{flex:1; min-width:0; accent-color:var(--c)}
+.listen-time{font-size:.78rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.listen-speed{display:flex; gap:.3rem; margin-top:.35rem}
+.listen-speed button{font:inherit; font-size:.75rem; padding:.15rem .55rem; border:1px solid var(--rule); border-radius:999px; background:transparent; color:var(--muted); cursor:pointer}
+.listen-speed button[aria-pressed="true"]{border-color:var(--c); color:var(--ink); font-weight:700}
+.listen{margin-bottom:1.5rem}
+</style>"""
+LISTEN_JS = """<script>
+(function(){
+  var box=document.querySelector('.listen'); if(!box) return;
+  var a=box.querySelector('audio'), btn=box.querySelector('.listen-btn'), bar=box.querySelector('input'), t=box.querySelector('.listen-time');
+  var key='afh-pos-'+box.dataset.slug, play=btn.innerHTML, pause=box.dataset.pause;
+  function fmt(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}
+  function show(){var d=a.duration||0;t.textContent=fmt(a.currentTime)+' / '+(d?fmt(d):box.dataset.len);if(d)bar.value=a.currentTime/d*1000}
+  btn.addEventListener('click',function(){
+    if(a.paused){
+      if(a.readyState===0){try{var p=parseFloat(localStorage.getItem(key));if(p>5)a.addEventListener('loadedmetadata',function(){if(p<a.duration-10)a.currentTime=p},{once:true})}catch(e){}}
+      a.play();
+    } else a.pause();
+  });
+  a.addEventListener('play',function(){btn.innerHTML=pause;btn.setAttribute('aria-label','Pause');
+    if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:box.dataset.title,artist:'Amit Kumar',album:'AmitForHealth',artwork:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]})}});
+  a.addEventListener('pause',function(){btn.innerHTML=play;btn.setAttribute('aria-label','Play')});
+  a.addEventListener('timeupdate',function(){show();try{localStorage.setItem(key,a.currentTime)}catch(e){}});
+  a.addEventListener('loadedmetadata',show);
+  a.addEventListener('ended',function(){try{localStorage.removeItem(key)}catch(e){}});
+  bar.addEventListener('input',function(){if(a.duration)a.currentTime=bar.value/1000*a.duration});
+  box.querySelectorAll('.listen-speed button').forEach(function(b){b.addEventListener('click',function(){
+    a.playbackRate=parseFloat(b.dataset.rate);box.querySelectorAll('.listen-speed button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})});
+})();
+</script>"""
+
+
+def listen_html(slug, title):
+    if slug not in AUDIO:
+        return ""
+    f, length, note = AUDIO[slug]
+    mins = round(int(length.split(":")[0]) + int(length.split(":")[1]) / 60)
+    return f'''\n<div class="listen" data-slug="{slug}" data-title="{esc(title)}" data-len="{length}" data-pause='{PAUSE_SVG}'>
+<button class="listen-btn" type="button" aria-label="Play">{PLAY_SVG}</button>
+<div class="listen-main"><div class="listen-title">Listen to this essay · {mins} min</div><div class="listen-note">{note}</div>
+<div class="listen-bar"><input type="range" min="0" max="1000" value="0" aria-label="Position"><span class="listen-time">0:00 / {length}</span></div>
+<div class="listen-speed"><button type="button" data-rate="0.85" aria-pressed="false">Slow</button><button type="button" data-rate="1" aria-pressed="true">Normal</button><button type="button" data-rate="1.25" aria-pressed="false">Fast</button></div></div>
+<audio preload="none" src="/{f}"></audio>
+</div>{LISTEN_CSS}{LISTEN_JS}'''
+
+
 def post_html(posts, slug, link, order):
     p = posts[slug]
     sec = next((s for s in SECTIONS if slug in s[3]), ("", "Start here", "", [slug]))
@@ -156,7 +217,7 @@ def post_html(posts, slug, link, order):
 <p class="kicker"><a href="{link('#' + sec[0]) if sec[0] else link('')}">{esc(sec[1])}</a></p>
 <h1>{esc(p['title'])}</h1>
 <p class="dek">{esc(p['dek'])}</p>
-<p class="meta">{p['date_label']} · {p['minutes']} min read</p>
+<p class="meta">{p['date_label']} · {p['minutes']} min read</p>{listen_html(slug, p['title'])}
 <div class="body">{render_body(p['body_md'], link)}</div>
 </article>
 <section class="signoff"><p><strong>Amit Kumar</strong> is a Right to Inhalation activist, building Bayu Healthcare, a respiratory-focused pharmaceutical company based in Mumbai and Lucknow. He has spent twenty-six years in Indian respiratory medicine. Disagree, or have a field story to share? <a href="{LINKEDIN}" rel="noopener">Write to me on LinkedIn</a>.</p></section>
@@ -181,6 +242,8 @@ def build_static(posts):
     open(f"{OUT}/style.css", "w").write(CSS)
     for fn in os.listdir(f"{ROOT}/assets/img"):
         shutil.copy(f"{ROOT}/assets/img/{fn}", f"{OUT}/{fn}")
+    for fn in os.listdir(f"{ROOT}/assets/audio"):
+        shutil.copy(f"{ROOT}/assets/audio/{fn}", f"{OUT}/{fn}")
     for fn in os.listdir(f"{ROOT}/assets/brand"):
         shutil.copy(f"{ROOT}/assets/brand/{fn}", f"{OUT}/{fn}")
     open(f"{OUT}/site.webmanifest", "w").write('{"name":"AmitForHealth","short_name":"AmitForHealth","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}],"theme_color":"#ffffff","background_color":"#ffffff","display":"browser"}')
