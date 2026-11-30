@@ -29,7 +29,22 @@ DEEP_BREATHS = ["the-breath-india-keeps-losing", "the-right-to-inhalation", "the
                 "impact-recalculated", "the-prescription-patients-can-read", "navigating-uncertainty-3"]
 AUDIO = {  # slug: (mp3 file at site root, length m:ss, voice note)
     "every-breath-is-a-right": ("afh-audio-every-breath-is-a-right.mp3", "5:38", "AI voice"),
+    "the-breath-india-keeps-losing": ("afh-audio-the-breath-india-keeps-losing.mp3", "12:38", "AI voice"),
+    "the-right-to-inhalation": ("afh-audio-the-right-to-inhalation.mp3", "8:33", "AI voice"),
+    "the-wrong-best-seller": ("afh-audio-the-wrong-best-seller.mp3", "11:44", "AI voice"),
+    "zoya-deserves-ice-cream": ("afh-audio-zoya-deserves-ice-cream.mp3", "8:40", "AI voice"),
+    "the-prescription-patients-can-read": ("afh-audio-the-prescription-patients-can-read.mp3", "11:42", "AI voice"),
+    "how-will-you-measure-your-work": ("afh-audio-how-will-you-measure-your-work.mp3", "7:53", "AI voice"),
+    "navigating-uncertainty-1": ("afh-audio-navigating-uncertainty-1.mp3", "11:44", "AI voice"),
+    "navigating-uncertainty-2": ("afh-audio-navigating-uncertainty-2.mp3", "15:09", "AI voice"),
+    "navigating-uncertainty-3": ("afh-audio-navigating-uncertainty-3.mp3", "16:08", "AI voice"),
+    "the-breathlessness-we-explain-away": ("afh-audio-the-breathlessness-we-explain-away.mp3", "15:21", "AI voice"),
 }
+# order of the Listen page
+LISTEN_ORDER = ["every-breath-is-a-right", "the-breath-india-keeps-losing", "the-right-to-inhalation",
+                "zoya-deserves-ice-cream", "the-wrong-best-seller", "the-prescription-patients-can-read",
+                "the-breathlessness-we-explain-away", "how-will-you-measure-your-work",
+                "navigating-uncertainty-1", "navigating-uncertainty-2", "navigating-uncertainty-3"]
 OG = {"navigating-uncertainty-1": "og-navigating-uncertainty.png", "navigating-uncertainty-2": "og-navigating-uncertainty.png",
       "navigating-uncertainty-3": "og-navigating-uncertainty.png"}
 COL = {}
@@ -109,7 +124,7 @@ FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="p
 def index_html(posts, link):
     sh = posts[START_HERE]
     parts = []
-    parts.append(f'''<header class="top"><a class="brand" href="/" aria-label="AmitForHealth home">{LOGO}</a><span><a href="#subscribe">subscribe</a> · <a href="{link('feed')}">rss</a> · <a href="{LINKEDIN}" rel="noopener">linkedin</a></span></header>
+    parts.append(f'''<header class="top"><a class="brand" href="/" aria-label="AmitForHealth home">{LOGO}</a><span><a href="{link('listen')}">listen</a> · <a href="#subscribe">subscribe</a> · <a href="{link('feed')}">rss</a> · <a href="{LINKEDIN}" rel="noopener">linkedin</a></span></header>
 <section class="hero">
 <h1>Every breath is a right.</h1>
 <p><em>Essays on respiratory care, and on building, selling and measuring in Indian pharma, by Amit Kumar.</em></p>
@@ -162,42 +177,58 @@ LISTEN_CSS = """<style>
 </style>"""
 LISTEN_JS = """<script>
 (function(){
-  var box=document.querySelector('.listen'); if(!box) return;
-  var a=box.querySelector('audio'), btn=box.querySelector('.listen-btn'), bar=box.querySelector('input'), t=box.querySelector('.listen-time');
-  var key='afh-pos-'+box.dataset.slug, play=btn.innerHTML, pause=box.dataset.pause;
+  var boxes=[].slice.call(document.querySelectorAll('.listen')); if(!boxes.length) return;
   function fmt(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}
-  function show(){var d=a.duration||0;t.textContent=fmt(a.currentTime)+' / '+(d?fmt(d):box.dataset.len);if(d)bar.value=a.currentTime/d*1000}
-  btn.addEventListener('click',function(){
-    if(a.paused){
+  boxes.forEach(function(box,idx){
+    var a=box.querySelector('audio'), btn=box.querySelector('.listen-btn'), bar=box.querySelector('input'), t=box.querySelector('.listen-time');
+    var key='afh-pos-'+box.dataset.slug, play=btn.innerHTML, pause=box.dataset.pause;
+    function show(){var d=a.duration||0;t.textContent=fmt(a.currentTime)+' / '+(d?fmt(d):box.dataset.len);if(d)bar.value=a.currentTime/d*1000}
+    box.start=function(){
       if(a.readyState===0){try{var p=parseFloat(localStorage.getItem(key));if(p>5)a.addEventListener('loadedmetadata',function(){if(p<a.duration-10)a.currentTime=p},{once:true})}catch(e){}}
       a.play();
-    } else a.pause();
+    };
+    btn.addEventListener('click',function(){ if(a.paused) box.start(); else a.pause(); });
+    a.addEventListener('play',function(){btn.innerHTML=pause;btn.setAttribute('aria-label','Pause');
+      boxes.forEach(function(o){if(o!==box){var oa=o.querySelector('audio');if(!oa.paused)oa.pause()}});
+      if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:box.dataset.title,artist:'Amit Kumar',album:'AmitForHealth',artwork:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]})}});
+    a.addEventListener('pause',function(){btn.innerHTML=play;btn.setAttribute('aria-label','Play')});
+    a.addEventListener('timeupdate',function(){show();try{localStorage.setItem(key,a.currentTime)}catch(e){}});
+    a.addEventListener('loadedmetadata',show);
+    a.addEventListener('ended',function(){try{localStorage.removeItem(key)}catch(e){}
+      if(document.body.dataset.autonext&&boxes[idx+1]){boxes[idx+1].scrollIntoView({behavior:'smooth',block:'center'});boxes[idx+1].start()}});
+    bar.addEventListener('input',function(){if(a.duration)a.currentTime=bar.value/1000*a.duration});
+    box.querySelectorAll('.listen-speed button').forEach(function(b){b.addEventListener('click',function(){
+      a.playbackRate=parseFloat(b.dataset.rate);box.querySelectorAll('.listen-speed button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})});
   });
-  a.addEventListener('play',function(){btn.innerHTML=pause;btn.setAttribute('aria-label','Pause');
-    if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:box.dataset.title,artist:'Amit Kumar',album:'AmitForHealth',artwork:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]})}});
-  a.addEventListener('pause',function(){btn.innerHTML=play;btn.setAttribute('aria-label','Play')});
-  a.addEventListener('timeupdate',function(){show();try{localStorage.setItem(key,a.currentTime)}catch(e){}});
-  a.addEventListener('loadedmetadata',show);
-  a.addEventListener('ended',function(){try{localStorage.removeItem(key)}catch(e){}});
-  bar.addEventListener('input',function(){if(a.duration)a.currentTime=bar.value/1000*a.duration});
-  box.querySelectorAll('.listen-speed button').forEach(function(b){b.addEventListener('click',function(){
-    a.playbackRate=parseFloat(b.dataset.rate);box.querySelectorAll('.listen-speed button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})});
+  var all=document.querySelector('.listen-all'); if(all) all.addEventListener('click',function(){boxes[0].start()});
 })();
 </script>"""
 
 
-def listen_html(slug, title):
+def listen_html(slug, title, label="Listen to this essay", assets=True, col=None):
     if slug not in AUDIO:
         return ""
     f, length, note = AUDIO[slug]
     mins = round(int(length.split(":")[0]) + int(length.split(":")[1]) / 60)
-    return f'''\n<div class="listen" data-slug="{slug}" data-title="{esc(title)}" data-len="{length}" data-pause='{PAUSE_SVG}'>
+    return f'''\n<div class="listen{' col' + str(col) if col is not None else ''}" data-slug="{slug}" data-title="{esc(title)}" data-len="{length}" data-pause='{PAUSE_SVG}'>
 <button class="listen-btn" type="button" aria-label="Play">{PLAY_SVG}</button>
-<div class="listen-main"><div class="listen-title">Listen to this essay · {mins} min</div><div class="listen-note">{note}</div>
+<div class="listen-main"><div class="listen-title">{label} · {mins} min</div><div class="listen-note">{note}</div>
 <div class="listen-bar"><input type="range" min="0" max="1000" value="0" aria-label="Position"><span class="listen-time">0:00 / {length}</span></div>
 <div class="listen-speed"><button type="button" data-rate="0.85" aria-pressed="false">Slow</button><button type="button" data-rate="1" aria-pressed="true">Normal</button><button type="button" data-rate="1.25" aria-pressed="false">Fast</button></div></div>
 <audio preload="none" src="/{f}"></audio>
-</div>{LISTEN_CSS}{LISTEN_JS}'''
+</div>{LISTEN_CSS + LISTEN_JS if assets else ""}'''
+
+
+def listen_page_html(posts, link):
+    slugs = [s for s in LISTEN_ORDER if s in AUDIO] + [s for s in AUDIO if s not in LISTEN_ORDER]
+    total = sum(int(AUDIO[s][1].split(":")[0]) * 60 + int(AUDIO[s][1].split(":")[1]) for s in slugs)
+    items = "".join(f'''<section class="listen-item"><h2><a href="{link(s)}">{esc(posts[s]['title'])}</a></h2><p class="dek">{esc(posts[s]['dek'])}</p>{listen_html(s, posts[s]['title'], "Listen", False, COL.get(s, 0))}</section>''' for s in slugs)
+    return f'''<header class="top"><a class="brand" href="/" aria-label="AmitForHealth home">{LOGO}</a><span><a href="{link('')}">all essays</a> · <a href="/#subscribe">subscribe</a></span></header>
+<article class="post col3"><p class="kicker">Listen</p><h1>Essays to listen to</h1>
+<p class="dek">For the drive between clinics, the walk home, or whenever reading is harder than listening. {len(slugs)} essays, about {round(total / 3600, 1)} hours in all.</p>
+<p class="meta">Read by an AI voice (Viraj, ElevenLabs). The written essay, with its sources, is always one tap away.</p>
+<p><button class="listen-all" type="button">▶ Play all, in order</button></p>
+<div class="listen-list">{items}</div>{LISTEN_CSS}<style>.listen-item{{border-top:1px solid var(--rule);padding-top:1rem;margin-top:1.25rem}}.listen-item h2{{font-family:var(--display);font-weight:400;font-size:1.3rem;margin:0 0 .3rem}}.listen-item .dek{{font-size:1rem;margin:.2rem 0 .3rem}}.listen-item .listen{{margin-bottom:.5rem}}.listen-all{{font-family:var(--sans);font-size:1rem;font-weight:700;padding:.6rem 1.1rem;border-radius:999px;border:0;background:var(--c3);color:#fff;cursor:pointer}}</style>{LISTEN_JS}</article>'''
 
 
 def post_html(posts, slug, link, order):
@@ -274,6 +305,7 @@ def build_static(posts):
         index_html(posts, link), "/"))
     for s, p in posts.items():
         open(f"{OUT}/essays/{s}.html", "w").write(page(f"{p['title']} · Amit Kumar", p["dek"], post_html(posts, s, link, None), f"/essays/{s}", "article", OG.get(s, f"og-{s}.png")))
+    open(f"{OUT}/essays/listen.html", "w").write(page("Listen · AmitForHealth", "Listen to Amit Kumar's essays on respiratory care and Indian pharma, read aloud.", listen_page_html(posts, link), "/essays/listen").replace("<body>", '<body data-autonext="1">'))
     open(f"{OUT}/404.html", "w").write(page("Page not found · AmitForHealth", "Page not found",
         f'<header class="top"><a href="/">← Amit Kumar</a></header><article class="post col4"><h1>This page took a deep breath and vanished.</h1><p class="dek">The link may be old or mistyped.</p><p><a href="/">Go to all essays</a></p></article>', "/404"))
     # RSS
@@ -282,7 +314,7 @@ def build_static(posts):
     rss = "".join(f"<item><title>{esc(p['title'])}</title><link>{SITE_URL}/essays/{p['slug']}</link><guid>{SITE_URL}/essays/{p['slug']}</guid><pubDate>{rfc(p['date'])}</pubDate><description>{esc(p['dek'])}</description></item>" for p in items)
     open(f"{OUT}/feed.xsl", "w").write(FEED_XSL)
     open(f"{OUT}/feed.xml", "w").write(f'<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="/feed.xsl"?><rss version="2.0"><channel><title>AmitForHealth</title><link>{SITE_URL}/</link><description>Essays by Amit Kumar on respiratory care and the business of Indian pharma.</description><language>en-in</language>{rss}</channel></rss>')
-    urls = [SITE_URL + "/"] + [f"{SITE_URL}/essays/{s}" for s in posts]
+    urls = [SITE_URL + "/"] + [f"{SITE_URL}/essays/{s}" for s in posts] + [f"{SITE_URL}/essays/listen"]
     open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>")
     open(f"{OUT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
 
