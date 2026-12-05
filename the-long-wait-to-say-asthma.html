@@ -12,6 +12,55 @@
 <h1>The long wait to say “asthma”</h1>
 <p class="dek">India carries about a tenth of the world&#x27;s asthma but more than two-fifths of its asthma deaths. The reckoning begins in childhood.</p>
 <p class="meta">May 2026 · 9 min read</p>
+<div class="listen" data-slug="the-long-wait-to-say-asthma" data-title="The long wait to say “asthma”" data-len="12:32" data-pause='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>'>
+<button class="listen-btn" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+<div class="listen-main"><div class="listen-title">Listen to this essay · 13 min</div><div class="listen-note">AI voice</div>
+<div class="listen-bar"><input type="range" min="0" max="1000" value="0" aria-label="Position"><span class="listen-time">0:00 / 12:32</span></div>
+<div class="listen-speed"><button type="button" data-rate="0.85" aria-pressed="false">Slow</button><button type="button" data-rate="1" aria-pressed="true">Normal</button><button type="button" data-rate="1.25" aria-pressed="false">Fast</button></div></div>
+<audio preload="none" src="/afh-audio-the-long-wait-to-say-asthma.mp3"></audio>
+</div><style>
+.listen{display:flex; align-items:center; gap:.9rem; margin:1.25rem 0 0; padding:.8rem 1rem; background:var(--tint); border-left:5px solid var(--c); font-family:var(--sans)}
+.listen-btn{flex:none; width:52px; height:52px; border-radius:50%; border:0; background:var(--c); color:#fff; cursor:pointer; display:grid; place-items:center}
+.listen-btn svg{width:22px; height:22px; fill:currentColor}
+.listen-btn:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+.listen-main{flex:1; min-width:0}
+.listen-title{font-size:.95rem; font-weight:700; color:var(--ink)}
+.listen-note{font-size:.78rem; color:var(--muted)}
+.listen-bar{display:flex; align-items:center; gap:.5rem; margin-top:.35rem}
+.listen-bar input[type=range]{flex:1; min-width:0; accent-color:var(--c)}
+.listen-time{font-size:.78rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.listen-speed{display:flex; gap:.3rem; margin-top:.35rem}
+.listen-speed button{font:inherit; font-size:.75rem; padding:.15rem .55rem; border:1px solid var(--rule); border-radius:999px; background:transparent; color:var(--muted); cursor:pointer}
+.listen-speed button[aria-pressed="true"]{border-color:var(--c); color:var(--ink); font-weight:700}
+.listen{margin-bottom:1.5rem}
+</style><script>
+(function(){
+  var boxes=[].slice.call(document.querySelectorAll('.listen')); if(!boxes.length) return;
+  function fmt(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}
+  boxes.forEach(function(box,idx){
+    var a=box.querySelector('audio'), btn=box.querySelector('.listen-btn'), bar=box.querySelector('input'), t=box.querySelector('.listen-time');
+    var key='afh-pos-'+box.dataset.slug, play=btn.innerHTML, pause=box.dataset.pause;
+    function show(){var d=a.duration||0;t.textContent=fmt(a.currentTime)+' / '+(d?fmt(d):box.dataset.len);if(d)bar.value=a.currentTime/d*1000}
+    box.start=function(){
+      if(a.readyState===0){try{var p=parseFloat(localStorage.getItem(key));if(p>5)a.addEventListener('loadedmetadata',function(){if(p<a.duration-10)a.currentTime=p},{once:true})}catch(e){}}
+      a.play();
+    };
+    btn.addEventListener('click',function(){ if(a.paused) box.start(); else a.pause(); });
+    a.addEventListener('play',function(){btn.innerHTML=pause;btn.setAttribute('aria-label','Pause');
+      boxes.forEach(function(o){if(o!==box){var oa=o.querySelector('audio');if(!oa.paused)oa.pause()}});
+      if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:box.dataset.title,artist:'Amit Kumar',album:'AmitForHealth',artwork:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]})}});
+    a.addEventListener('pause',function(){btn.innerHTML=play;btn.setAttribute('aria-label','Play')});
+    a.addEventListener('timeupdate',function(){show();try{localStorage.setItem(key,a.currentTime)}catch(e){}});
+    a.addEventListener('loadedmetadata',show);
+    a.addEventListener('ended',function(){try{localStorage.removeItem(key)}catch(e){}
+      if(document.body.dataset.autonext&&boxes[idx+1]){boxes[idx+1].scrollIntoView({behavior:'smooth',block:'center'});boxes[idx+1].start()}});
+    bar.addEventListener('input',function(){if(a.duration)a.currentTime=bar.value/1000*a.duration});
+    box.querySelectorAll('.listen-speed button').forEach(function(b){b.addEventListener('click',function(){
+      a.playbackRate=parseFloat(b.dataset.rate);box.querySelectorAll('.listen-speed button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})});
+  });
+  var all=document.querySelector('.listen-all'); if(all) all.addEventListener('click',function(){boxes[0].start()});
+})();
+</script>
 <div class="body"><p><strong>The script has the worn smoothness of liturgy.</strong> “Doctor, it’s just recurrent bronchitis.” A cough that returns every fortnight; a chest that rattles after every cold; a child who cannot finish a game of gully cricket without stopping to catch her breath. The clinician’s reply is equally rehearsed: a course of antibiotics, a bottle of cough syrup, perhaps an oral bronchodilator. No spirometry. No inhaled steroid. No follow-up. The ritual repeats—ten times, fifteen times, twenty—until, somewhere around the age of eleven, the child is finally sent to a chest physician who says aloud the word everyone has spent a decade avoiding: asthma.</p>
 <p>By then a good deal of the damage is done, and it is the kind that does not fully undo itself.</p>
 <p>India is, by the cold arithmetic of epidemiology, the epicentre of the world’s asthma problem. It is home to roughly 13% of global asthma cases—some 34m people—yet it accounts for a staggering 42% of the world’s asthma deaths, according to the 2019 Global Burden of Disease study. Indians lose about 4.8m disability-adjusted life-years to the disease each year, four times the toll borne by China, the country in second place. Put plainly, a condition that in 2026 is eminently controllable kills Indians at roughly three times the global rate. The figures permit only one conclusion. The problem is not the asthma; it is what is, and is not, done about it. And the gap between the two opens in childhood.</p>

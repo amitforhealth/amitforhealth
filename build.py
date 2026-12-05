@@ -28,7 +28,7 @@ START_HERE = "every-breath-is-a-right"
 DEEP_BREATHS = ["the-breath-india-keeps-losing", "the-right-to-inhalation", "the-wrong-best-seller",
                 "impact-recalculated", "the-prescription-patients-can-read", "navigating-uncertainty-3"]
 AUDIO = {  # slug: (mp3 file at site root, length m:ss, voice note)
-    "every-breath-is-a-right": ("afh-audio-every-breath-is-a-right.mp3", "5:38", "AI voice"),
+    "every-breath-is-a-right": ("afh-audio-every-breath-is-a-right-v2.mp3", "5:42", "AI voice"),
     "the-breath-india-keeps-losing": ("afh-audio-the-breath-india-keeps-losing.mp3", "12:38", "AI voice"),
     "the-right-to-inhalation": ("afh-audio-the-right-to-inhalation.mp3", "8:33", "AI voice"),
     "the-wrong-best-seller": ("afh-audio-the-wrong-best-seller.mp3", "11:44", "AI voice"),
@@ -39,11 +39,29 @@ AUDIO = {  # slug: (mp3 file at site root, length m:ss, voice note)
     "navigating-uncertainty-2": ("afh-audio-navigating-uncertainty-2.mp3", "15:09", "AI voice"),
     "navigating-uncertainty-3": ("afh-audio-navigating-uncertainty-3.mp3", "16:08", "AI voice"),
     "the-breathlessness-we-explain-away": ("afh-audio-the-breathlessness-we-explain-away.mp3", "15:21", "AI voice"),
+    "the-inhaler-nobody-picks-up": ("afh-audio-the-inhaler-nobody-picks-up.mp3", "12:16", "AI voice"),
+    "the-long-wait-to-say-asthma": ("afh-audio-the-long-wait-to-say-asthma.mp3", "12:32", "AI voice"),
+    "gasping-for-relief": ("afh-audio-gasping-for-relief.mp3", "7:03", "AI voice"),
+    "the-united-airway": ("afh-audio-the-united-airway.mp3", "7:25", "AI voice"),
+    "every-breath-matters": ("afh-audio-every-breath-matters.mp3", "5:44", "AI voice"),
+    "montelukast-friend-or-enemy": ("afh-audio-montelukast-friend-or-enemy.mp3", "6:12", "AI voice"),
+    "nebuliser-in-every-home": ("afh-audio-nebuliser-in-every-home.mp3", "6:57", "AI voice"),
+    "expensive-air": ("afh-audio-expensive-air.mp3", "4:28", "AI voice"),
+    "deep-pockets-shallow-breaths": ("afh-audio-deep-pockets-shallow-breaths.mp3", "5:24", "AI voice"),
+    "the-sales-model-nobody-changed": ("afh-audio-the-sales-model-nobody-changed.mp3", "2:39", "AI voice"),
+    "the-wages-of-fear": ("afh-audio-the-wages-of-fear.mp3", "13:17", "AI voice"),
+    "the-poster-will-not-save-you": ("afh-audio-the-poster-will-not-save-you.mp3", "5:12", "AI voice"),
+    "the-man-who-beat-his-own-hospital": ("afh-audio-the-man-who-beat-his-own-hospital.mp3", "8:45", "AI voice"),
+    "the-ethics-of-influence": ("afh-audio-the-ethics-of-influence.mp3", "7:24", "AI voice"),
 }
 # order of the Listen page
 LISTEN_ORDER = ["every-breath-is-a-right", "the-breath-india-keeps-losing", "the-right-to-inhalation",
-                "zoya-deserves-ice-cream", "the-wrong-best-seller", "the-prescription-patients-can-read",
-                "the-breathlessness-we-explain-away", "how-will-you-measure-your-work",
+                "every-breath-matters", "expensive-air", "the-inhaler-nobody-picks-up", "the-long-wait-to-say-asthma",
+                "zoya-deserves-ice-cream", "the-breathlessness-we-explain-away", "gasping-for-relief", "the-united-airway",
+                "nebuliser-in-every-home", "montelukast-friend-or-enemy", "the-wrong-best-seller",
+                "the-prescription-patients-can-read", "deep-pockets-shallow-breaths", "the-sales-model-nobody-changed",
+                "the-ethics-of-influence", "the-wages-of-fear", "the-poster-will-not-save-you",
+                "the-man-who-beat-his-own-hospital", "how-will-you-measure-your-work",
                 "navigating-uncertainty-1", "navigating-uncertainty-2", "navigating-uncertainty-3"]
 OG = {"navigating-uncertainty-1": "og-navigating-uncertainty.png", "navigating-uncertainty-2": "og-navigating-uncertainty.png",
       "navigating-uncertainty-3": "og-navigating-uncertainty.png"}
