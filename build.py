@@ -28,7 +28,7 @@ START_HERE = "every-breath-is-a-right"
 DEEP_BREATHS = ["the-breath-india-keeps-losing", "the-right-to-inhalation", "the-wrong-best-seller",
                 "impact-recalculated", "the-prescription-patients-can-read", "navigating-uncertainty-3"]
 AUDIO = {  # slug: (mp3 file at site root, length m:ss, voice note)
-    "every-breath-is-a-right": ("afh-audio-every-breath-is-a-right-v2.mp3", "5:42", "AI voice"),
+    "every-breath-is-a-right": ("afh-audio-every-breath-is-a-right-v3.mp3", "6:10", "AI voice"),
     "the-breath-india-keeps-losing": ("afh-audio-the-breath-india-keeps-losing.mp3", "12:38", "AI voice"),
     "the-right-to-inhalation": ("afh-audio-the-right-to-inhalation.mp3", "8:33", "AI voice"),
     "the-wrong-best-seller": ("afh-audio-the-wrong-best-seller.mp3", "11:44", "AI voice"),
